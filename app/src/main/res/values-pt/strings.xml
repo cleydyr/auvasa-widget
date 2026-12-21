@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Próximos ônibus de uma parada de Valladolid</string>
+    <string name="tab_stops">Paradas</string>
+    <string name="tab_lines">Linhas</string>
+    <string name="search_stops_hint">Buscar parada (nome ou número)</string>
+    <string name="no_data_title">Sem dados da AUVASA</string>
+    <string name="no_data_body">Baixe as paradas e horários dos dados abertos da AUVASA para começar.</string>
+    <string name="download_data">Baixar dados</string>
+    <string name="update_data">Atualizar</string>
+    <string name="data_from">Horários de %1$s</string>
+    <string name="downloading">Baixando…</string>
+    <string name="importing">Importando %1$s…</string>
+    <string name="error_generic">Erro: %1$s</string>
+    <string name="next_buses">Próximos ônibus</string>
+    <string name="no_buses">Nenhum ônibus nas próximas 3 horas</string>
+    <string name="realtime_unavailable">Tempo real indisponível: mostrando horários programados</string>
+    <string name="lines_at_stop">Linhas nesta parada (toque para ver o horário)</string>
+    <string name="minutes">%1$d min</string>
+    <string name="now">Agora</string>
+    <string name="scheduled_hint">≈ horário programado (sem dado em tempo real)</string>
+    <string name="timetable">Horário</string>
+    <string name="no_service">Sem serviço neste dia</string>
+    <string name="stop_code">Parada %1$s</string>
+    <string name="back">Voltar</string>
+    <string name="refresh">Atualizar</string>
+    <string name="previous_day">Dia anterior</string>
+    <string name="next_day">Próximo dia</string>
+    <string name="widget_pick_stop">Escolha a parada do widget</string>
+    <string name="widget_not_configured">Toque e segure o widget para escolher uma parada</string>
+    <string name="widget_updated">Atual. %1$s</string>
+    <string name="widget_loading">Atualizando…</string>
+    <string name="widget_no_buses">Nenhum ônibus em breve</string>
+    <string name="widget_error">Sem conexão com a AUVASA</string>
+    <string name="widget_scheduled_only">só horário</string>
+    <string name="widget_tip">Adicione o widget «Parada AUVASA» à tela inicial para ter esta parada sempre à mão.</string>
+</resources>
