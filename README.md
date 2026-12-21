@@ -1,5 +1,7 @@
 # auvasa-widget
 
+**Português** · [Español](README.es.md)
+
 Widget de Android para os ônibus urbanos de **Valladolid (AUVASA)**, usando os
 [dados abertos da AUVASA](https://www.auvasa.es/empresa/datos-abiertos/).
 
