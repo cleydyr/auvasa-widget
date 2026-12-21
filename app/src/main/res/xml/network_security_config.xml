@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AUVASA's open-data server only speaks plain HTTP. Allow cleartext for it alone. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">212.170.201.204</domain>
+    </domain-config>
+</network-security-config>
