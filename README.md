@@ -7,9 +7,11 @@ Widget de Android para os ônibus urbanos de **Valladolid (AUVASA)**, usando os
 
 ## O que faz
 
-- **Widget de parada** – ao colocar o widget na tela inicial você escolhe uma
-  parada; ele mostra cada linha que passa ali, o destino e quantos minutos
-  faltam para os próximos dois ônibus. Toque no ícone ↻ para atualizar; ele
+- **Widget de paradas** – ao colocar o widget na tela inicial você escolhe até
+  5 paradas (e a ordem delas); para cada uma ele mostra as linhas que passam
+  ali, o destino e quantos minutos faltam para os próximos dois ônibus. Com
+  várias paradas, a lista rola dentro do widget. Para mudar as paradas, toque
+  e segure o widget e escolha reconfigurar. Toque no ícone ↻ para atualizar; ele
   também se atualiza sozinho a cada 15 min (o mínimo que o Android permite).
   Tocar no widget abre a parada no app.
 - **Tempo real + horário** – os minutos vêm do feed GTFS‑Realtime da AUVASA.

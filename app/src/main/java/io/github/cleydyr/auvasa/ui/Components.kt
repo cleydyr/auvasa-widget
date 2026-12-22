@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -139,7 +140,12 @@ fun progressLabel(step: String): String =
 
 /** Search box + results list of stops. */
 @Composable
-fun StopSearch(onStopSelected: (Stop) -> Unit) {
+fun StopSearch(
+    onStopSelected: (Stop) -> Unit,
+    modifier: Modifier = Modifier,
+    /** Stops shown with a check mark (multi-selection). */
+    selectedIds: Set<String> = emptySet(),
+) {
     val repository = LocalContext.current.repository
     var query by rememberSaveable { mutableStateOf("") }
     var results by remember { mutableStateOf(emptyList<Stop>()) }
@@ -148,7 +154,7 @@ fun StopSearch(onStopSelected: (Stop) -> Unit) {
         results = withContext(Dispatchers.IO) { repository.searchStops(query) }
     }
 
-    Column(Modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize()) {
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
@@ -162,6 +168,11 @@ fun StopSearch(onStopSelected: (Stop) -> Unit) {
                 ListItem(
                     headlineContent = { Text(stop.name) },
                     supportingContent = { stop.code?.let { Text(stringResource(R.string.stop_code, it)) } },
+                    trailingContent = {
+                        if (stop.id in selectedIds) {
+                            Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        }
+                    },
                     modifier = Modifier.clickable { onStopSelected(stop) },
                 )
                 HorizontalDivider()

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Bus Valladolid</string>
-    <string name="widget_name">Parada AUVASA</string>
-    <string name="widget_description">Próximos autobuses de una parada de Valladolid</string>
+    <string name="widget_name">Paradas AUVASA</string>
+    <string name="widget_description">Próximos autobuses de una o varias paradas de Valladolid</string>
     <string name="tab_stops">Paradas</string>
     <string name="tab_lines">Líneas</string>
     <string name="search_stops_hint">Buscar parada (nombre o número)</string>
@@ -28,12 +28,17 @@
     <string name="refresh">Actualizar</string>
     <string name="previous_day">Día anterior</string>
     <string name="next_day">Día siguiente</string>
-    <string name="widget_pick_stop">Elige la parada del widget</string>
-    <string name="widget_not_configured">Mantén pulsado el widget para elegir una parada</string>
+    <string name="widget_not_configured">Mantén pulsado el widget para elegir las paradas</string>
     <string name="widget_updated">Act. %1$s</string>
     <string name="widget_loading">Actualizando…</string>
     <string name="widget_no_buses">Sin autobuses próximos</string>
     <string name="widget_error">Sin conexión con AUVASA</string>
     <string name="widget_scheduled_only">solo horario</string>
-    <string name="widget_tip">Añade el widget «Parada AUVASA» a la pantalla de inicio para tener esta parada siempre a mano.</string>
+    <string name="widget_tip">Añade el widget «Paradas AUVASA» a la pantalla de inicio para tener esta parada siempre a mano.</string>
+    <string name="widget_pick_stops">Paradas del widget</string>
+    <string name="widget_save">Guardar (%1$d/%2$d)</string>
+    <string name="widget_max_stops">Máximo %1$d paradas por widget</string>
+    <string name="widget_selected_stops">Seleccionadas (en este orden)</string>
+    <string name="widget_move_up">Subir</string>
+    <string name="widget_remove_stop">Quitar</string>
 </resources>
