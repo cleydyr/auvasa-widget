@@ -31,18 +31,26 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Coroutin
             runCatching { repository.updateStaticData() }
         }
 
+        var forceRefresh = true
         for (id in ids) {
             val prefs = getAppWidgetState(context, PreferencesGlanceStateDefinition, id)
-            val stopId = prefs[WidgetKeys.STOP_ID] ?: continue
-            val result = runCatching { repository.arrivals(stopId, forceRefresh = true) }
+            val stops = WidgetStops.read(prefs)
+            if (stops.isEmpty()) continue
+            // The realtime feed is cached for a few seconds, so only the first stop downloads it.
+            val results = stops.associate { stop ->
+                stop.id to runCatching { repository.arrivals(stop.id, forceRefresh = forceRefresh) }
+                    .onSuccess { forceRefresh = false }
+                    .getOrNull()
+            }
             updateAppWidgetState(context, id) { state ->
-                result.onSuccess {
-                    state[WidgetKeys.ARRIVALS] = WidgetArrivalCodec.encode(it)
-                    state[WidgetKeys.UPDATED_AT] = System.currentTimeMillis()
-                    if (it.realtimeOk) state.remove(WidgetKeys.STATUS) else state[WidgetKeys.STATUS] = "nort"
-                }.onFailure {
-                    state[WidgetKeys.STATUS] = "error"
+                state[WidgetKeys.ARRIVALS] = WidgetArrivalCodec.encode(results)
+                val ok = results.values.filterNotNull()
+                when {
+                    ok.isEmpty() -> state[WidgetKeys.STATUS] = "error"
+                    ok.any { !it.realtimeOk } -> state[WidgetKeys.STATUS] = "nort"
+                    else -> state.remove(WidgetKeys.STATUS)
                 }
+                if (ok.isNotEmpty()) state[WidgetKeys.UPDATED_AT] = System.currentTimeMillis()
             }
             StopWidget().update(context, id)
         }

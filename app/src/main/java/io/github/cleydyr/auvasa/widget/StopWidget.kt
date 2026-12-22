@@ -14,7 +14,6 @@ import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
-import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
@@ -24,6 +23,7 @@ import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.background
@@ -74,14 +74,9 @@ private val AUVASA_RED = Color(0xFFC8102E)
 @Composable
 private fun WidgetContent(prefs: Preferences) {
     val context = LocalContext.current
-    val stopId = prefs[WidgetKeys.STOP_ID]
-    val stopName = prefs[WidgetKeys.STOP_NAME]
+    val stops = WidgetStops.read(prefs)
     val status = prefs[WidgetKeys.STATUS]
-
-    val openApp = Intent(context, MainActivity::class.java).apply {
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-        if (stopId != null) putExtra(MainActivity.EXTRA_STOP_ID, stopId)
-    }
+    val sections = WidgetArrivalCodec.decode(prefs[WidgetKeys.ARRIVALS])
 
     Column(
         modifier = GlanceModifier
@@ -91,18 +86,19 @@ private fun WidgetContent(prefs: Preferences) {
             .background(GlanceTheme.colors.widgetBackground)
             .padding(10.dp),
     ) {
-        // Header: stop name + refresh button
+        // Header: stop name (or widget name for several stops) + refresh button
         Row(
             modifier = GlanceModifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stopName ?: context.getString(R.string.widget_name),
+                text = stops.singleOrNull()?.name ?: context.getString(R.string.widget_name),
                 style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 14.sp, color = GlanceTheme.colors.onSurface),
                 maxLines = 1,
-                modifier = GlanceModifier.defaultWeight().clickable(actionStartActivity(openApp)),
+                modifier = GlanceModifier.defaultWeight()
+                    .clickable(actionStartActivity(openAppIntent(context, stops.singleOrNull()?.id))),
             )
-            if (stopId != null) {
+            if (stops.isNotEmpty()) {
                 Box(
                     modifier = GlanceModifier.size(28.dp).cornerRadius(14.dp)
                         .background(ColorProvider(AUVASA_RED))
@@ -118,34 +114,63 @@ private fun WidgetContent(prefs: Preferences) {
                 }
             }
         }
-        Spacer(GlanceModifier.height(6.dp))
+        Spacer(GlanceModifier.height(4.dp))
 
-        if (stopId == null) {
+        if (stops.isEmpty()) {
             Text(
                 text = context.getString(R.string.widget_not_configured),
                 style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 13.sp),
-                modifier = GlanceModifier.clickable(actionStartActivity(openApp)),
+                modifier = GlanceModifier.clickable(actionStartActivity(openAppIntent(context, null))),
             )
             return@Column
         }
 
         val nowSeconds = System.currentTimeMillis() / 1000
-        val arrivals = WidgetArrivalCodec.decode(prefs[WidgetKeys.ARRIVALS])
-            .filter { it.epochSeconds >= nowSeconds - 30 }
-        // One row per line + destination, with its next two buses.
-        val groups = arrivals.groupBy { it.line to it.headsign }.values.toList()
-        val maxRows = ((LocalSize.current.height.value - 64) / 26).toInt().coerceAtLeast(1)
-
-        Column(modifier = GlanceModifier.defaultWeight().fillMaxWidth().clickable(actionStartActivity(openApp))) {
-            if (groups.isEmpty()) {
-                Text(
-                    text = context.getString(
-                        if (prefs[WidgetKeys.ARRIVALS] == null) R.string.widget_loading else R.string.widget_no_buses,
-                    ),
-                    style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 13.sp),
-                )
+        val showStopHeaders = stops.size > 1
+        LazyColumn(modifier = GlanceModifier.defaultWeight().fillMaxWidth()) {
+            stops.forEach { stop ->
+                val open = actionStartActivity(openAppIntent(context, stop.id))
+                if (showStopHeaders) {
+                    item {
+                        Text(
+                            text = stop.name,
+                            style = TextStyle(
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                color = GlanceTheme.colors.onSurfaceVariant,
+                            ),
+                            maxLines = 1,
+                            modifier = GlanceModifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp).clickable(open),
+                        )
+                    }
+                }
+                val section = sections[stop.id]
+                // One row per line + destination, with its next two buses.
+                val groups = section?.arrivals.orEmpty()
+                    .filter { it.epochSeconds >= nowSeconds - 30 }
+                    .groupBy { it.line to it.headsign }.values.toList()
+                if (groups.isEmpty()) {
+                    item {
+                        val message = when {
+                            section == null -> R.string.widget_loading
+                            !section.ok -> R.string.widget_error
+                            else -> R.string.widget_no_buses
+                        }
+                        Text(
+                            text = context.getString(message),
+                            style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp),
+                            modifier = GlanceModifier.padding(vertical = 2.dp).clickable(open),
+                        )
+                    }
+                }
+                groups.take(MAX_ROWS_PER_STOP).forEach { group ->
+                    item {
+                        Box(GlanceModifier.fillMaxWidth().clickable(open)) {
+                            ArrivalRow(group, nowSeconds, context)
+                        }
+                    }
+                }
             }
-            groups.take(maxRows).forEach { group -> ArrivalRow(group, nowSeconds, context) }
         }
 
         val footer = when (status) {
@@ -165,6 +190,18 @@ private fun WidgetContent(prefs: Preferences) {
         )
     }
 }
+
+private const val MAX_ROWS_PER_STOP = 6
+
+private fun openAppIntent(context: Context, stopId: String?) =
+    Intent(context, MainActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        if (stopId != null) {
+            putExtra(MainActivity.EXTRA_STOP_ID, stopId)
+            // Distinct data so that each stop gets its own PendingIntent.
+            data = android.net.Uri.parse("auvasa://stop/$stopId")
+        }
+    }
 
 @Composable
 private fun ArrivalRow(group: List<WidgetArrival>, nowSeconds: Long, context: Context) {
