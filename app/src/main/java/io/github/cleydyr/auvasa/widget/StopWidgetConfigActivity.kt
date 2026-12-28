@@ -129,6 +129,7 @@ class StopWidgetConfigActivity : ComponentActivity() {
             StopWidget().update(this@StopWidgetConfigActivity, glanceId)
             WidgetRefreshWorker.refreshNow(this@StopWidgetConfigActivity)
             WidgetRefreshWorker.schedulePeriodic(this@StopWidgetConfigActivity)
+            WidgetTickReceiver.schedule(this@StopWidgetConfigActivity)
             setResult(RESULT_OK, resultIntent())
             finish()
         }

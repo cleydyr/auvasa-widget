@@ -17,6 +17,8 @@ object WidgetKeys {
     /** JSON object: stop id -> {"ok": bool, "a": [arrivals]}. */
     val ARRIVALS = stringPreferencesKey("arrivals_by_stop")
     val UPDATED_AT = longPreferencesKey("updated_at")
+    /** Changes on every redraw so that Glance recomputes the minutes left. */
+    val DRAWN_AT = longPreferencesKey("drawn_at")
     /** "loading", "error", "nort" (no realtime) or absent. */
     val STATUS = stringPreferencesKey("status")
 }
