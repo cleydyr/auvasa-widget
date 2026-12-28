@@ -12,7 +12,9 @@ Widget de Android para los autobuses urbanos de **Valladolid (AUVASA)**, a parti
   ella, su destino y cuántos minutos faltan para los dos próximos autobuses.
   Con varias paradas, la lista se desplaza dentro del widget. Para cambiarlas,
   mantén pulsado el widget y elige reconfigurar. Toca el icono ↻ para actualizarlo;
-  también se actualiza solo cada 15 min (el mínimo que permite Android).
+  también se actualiza solo más o menos una vez por minuto con la pantalla
+  encendida. Android puede retrasar esa actualización; con el ahorro de batería
+  los minutos siguen contando, pero AUVASA solo se consulta cada 15 min o más.
   Al tocar el widget se abre la parada en la app.
 - **Tiempo real + horario:** los minutos vienen del feed GTFS‑Realtime de AUVASA.
   Cuando un autobús no tiene dato en tiempo real, se muestra el horario

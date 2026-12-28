@@ -1,10 +1,6 @@
 package io.github.cleydyr.auvasa.widget
 
 import android.content.Context
-import androidx.glance.appwidget.GlanceAppWidgetManager
-import androidx.glance.appwidget.state.getAppWidgetState
-import androidx.glance.appwidget.state.updateAppWidgetState
-import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -17,43 +13,16 @@ import androidx.work.WorkerParameters
 import io.github.cleydyr.auvasa.repository
 import java.util.concurrent.TimeUnit
 
-/** Fetches arrivals for every placed stop widget and redraws them. */
+/** Refreshes the widgets on demand and every 15 minutes; [WidgetTickReceiver] covers the minutes between. */
 class WidgetRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
         val context = applicationContext
-        val manager = GlanceAppWidgetManager(context)
-        val ids = manager.getGlanceIds(StopWidget::class.java)
-        if (ids.isEmpty()) return Result.success()
-
-        val repository = context.repository
-        if (!repository.hasStaticData()) {
-            runCatching { repository.updateStaticData() }
+        WidgetTickReceiver.schedule(context)
+        if (!context.repository.hasStaticData()) {
+            runCatching { context.repository.updateStaticData() }
         }
-
-        var forceRefresh = true
-        for (id in ids) {
-            val prefs = getAppWidgetState(context, PreferencesGlanceStateDefinition, id)
-            val stops = WidgetStops.read(prefs)
-            if (stops.isEmpty()) continue
-            // The realtime feed is cached for a few seconds, so only the first stop downloads it.
-            val results = stops.associate { stop ->
-                stop.id to runCatching { repository.arrivals(stop.id, forceRefresh = forceRefresh) }
-                    .onSuccess { forceRefresh = false }
-                    .getOrNull()
-            }
-            updateAppWidgetState(context, id) { state ->
-                state[WidgetKeys.ARRIVALS] = WidgetArrivalCodec.encode(results)
-                val ok = results.values.filterNotNull()
-                when {
-                    ok.isEmpty() -> state[WidgetKeys.STATUS] = "error"
-                    ok.any { !it.realtimeOk } -> state[WidgetKeys.STATUS] = "nort"
-                    else -> state.remove(WidgetKeys.STATUS)
-                }
-                if (ok.isNotEmpty()) state[WidgetKeys.UPDATED_AT] = System.currentTimeMillis()
-            }
-            StopWidget().update(context, id)
-        }
+        WidgetRefresher.refresh(context)
         return Result.success()
     }
 
@@ -69,7 +38,7 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Coroutin
             WorkManager.getInstance(context).enqueueUniqueWork(NOW, ExistingWorkPolicy.REPLACE, request)
         }
 
-        /** Android allows periodic work every 15 minutes at most; tap the widget for fresher data. */
+        /** Safety net for when Android delays the minute tick; periodic work cannot run more often. */
         fun schedulePeriodic(context: Context) {
             val request = PeriodicWorkRequestBuilder<WidgetRefreshWorker>(15, TimeUnit.MINUTES)
                 .setConstraints(network)
